@@ -200,7 +200,7 @@
       lens.style.width = `${lw}px`;
       lens.style.height = `${geo.h}px`;
       lens.style.setProperty('--clear', s.toFixed(3));
-      const m = 1 + 0.12 * s;
+      const m = 1;   // no magnification: a word half under the lens lines up with its other half
       inner.style.transformOrigin = `${cx}px ${cy}px`;
       // inverse of the lens' own swell so the labels inside stay registered, then magnify
       inner.style.transform = `translate3d(${-lx}px, ${-geo.y}px, 0) scale(${m / sx}, ${m / sy})`;
