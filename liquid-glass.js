@@ -66,7 +66,7 @@
     if (lightRaf) return;
     lightRaf = requestAnimationFrame(() => {
       lightRaf = 0;
-      const el = lightEvt.target.closest && lightEvt.target.closest('.lg-glass, .studio-card, .case-tab, .cover');
+      const el = lightEvt.target.closest && lightEvt.target.closest('.lg-glass');
       if (!el) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${lightEvt.clientX - r.left}px`);
@@ -180,28 +180,34 @@
     const x = new Spring(0, { stiffness: 380, damping: 30, eps: 0.05, render: () => paint() });
     const w = new Spring(0, { stiffness: 380, damping: 30, eps: 0.05, render: () => paint() });
     const swell = new Spring(0, { stiffness: 300, damping: 20, eps: 0.002, render: () => paint() });
-    let pressed = null, dragging = false, travelling = false;
+    const stretch = new Spring(0, { stiffness: 420, damping: 22, eps: 0.002, render: () => paint() });
+    let pressed = null, dragging = false, travelling = false, relax = 0;
 
     const selected = () => options.find(o => o.getAttribute('aria-checked') === 'true') || options[0];
     function measure() {
       options.forEach((o, i) => {
         Object.assign(ghosts[i].style, { left: `${o.offsetLeft}px`, top: `${o.offsetTop}px`, width: `${o.offsetWidth}px`, height: `${o.offsetHeight}px` });
+        o.style.setProperty('--ox', `${o.offsetLeft}px`);
       });
       inner.style.width = `${group.clientWidth}px`;
       inner.style.height = `${group.clientHeight}px`;
     }
     function paint() {
-      const s = swell.x, lx = x.x, lw = w.x;
+      const s = swell.x, st = stretch.x, lx = x.x, lw = w.x;
       const cx = lx + lw / 2, cy = geo.y + geo.h / 2;
-      lens.style.transform = `translate(${lx}px, ${geo.y}px) scale(${1 + 0.07 * s}, ${1 + 0.2 * s})`;
+      const sx = 1 + 0.07 * s + st, sy = 1 + 0.2 * s - st * 0.45;
+      lens.style.transform = `translate3d(${lx}px, ${geo.y}px, 0) scale(${sx}, ${sy})`;
       lens.style.width = `${lw}px`;
       lens.style.height = `${geo.h}px`;
       lens.style.setProperty('--clear', s.toFixed(3));
-      const m = 1 + 0.16 * s;
+      const m = 1 + 0.12 * s;
       inner.style.transformOrigin = `${cx}px ${cy}px`;
-      // inverse of the lens' own swell so the ghost labels stay registered, then magnify
-      inner.style.transform = `translate(${-lx}px, ${-geo.y}px) scale(${m / (1 + 0.07 * s)}, ${m / (1 + 0.2 * s)})`;
-      group.toggleAttribute('data-glass-moving', s > 0.03);
+      // inverse of the lens' own swell so the labels inside stay registered, then magnify
+      inner.style.transform = `translate3d(${-lx}px, ${-geo.y}px, 0) scale(${m / sx}, ${m / sy})`;
+      // the labels underneath are cut away where the lens lies: only one copy of a word shows
+      const vwid = lw * sx;
+      group.style.setProperty('--lx', `${(cx - vwid / 2).toFixed(2)}px`);
+      group.style.setProperty('--lw', `${vwid.toFixed(2)}px`);
       if (travelling) settle();
     }
     // once the lens has arrived (and nobody holds it) it settles back into a flat pill
@@ -260,8 +266,10 @@
     group.addEventListener('pointerdown', e => {
       const opt = e.target.closest('[role=radio]');
       if (!opt || e.button !== 0) return;
-      pressed = { opt, x0: e.clientX, gx: group.getBoundingClientRect().left };
+      pressed = { opt, x0: e.clientX, gx: group.getBoundingClientRect().left, px: e.clientX, pt: e.timeStamp };
       dragging = false;
+      // while held, the lens follows the finger almost rigidly
+      x.k = 1500; x.c = 78; w.k = 900; w.c = 60;
       if (opt === selected()) swell.set(1);
       else { measure(); travelling = true; swell.set(1); moveTo(opt); }
       const move = ev => {
@@ -272,6 +280,12 @@
           const cx = ev.clientX - pressed.gx, lw = under.offsetWidth;
           w.set(lw);
           x.set(clamp(cx - lw / 2, options[0].offsetLeft, options[options.length - 1].offsetLeft + options[options.length - 1].offsetWidth - lw));
+          // the faster it is pulled, the more the drop of glass stretches along the pull
+          const dt = Math.max(8, ev.timeStamp - pressed.pt), speed = Math.abs(ev.clientX - pressed.px) / dt * 1000;
+          pressed.px = ev.clientX; pressed.pt = ev.timeStamp;
+          stretch.set(clamp(speed / 5200, 0, 0.18));
+          clearTimeout(relax);
+          relax = setTimeout(() => stretch.set(0), 70);
         }
       };
       const up = ev => {
@@ -280,6 +294,8 @@
         window.removeEventListener('pointercancel', up);
         const wasDrag = dragging, start = pressed && pressed.opt;
         pressed = null; dragging = false;
+        x.k = 380; x.c = 30; w.k = 380; w.c = 30;
+        clearTimeout(relax); stretch.set(0);
         const target = wasDrag ? optionAt(ev.clientX) : start;
         if (ev.type === 'pointercancel') { sync(false); return; }
         settle();
@@ -385,7 +401,7 @@
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>'
   };
   const kindFor = m => /报告|导出|参考|手帐|CSV|TXT|记/.test(m) ? 'fish' : /样本|导入|载入|切换|影像/.test(m) ? 'chi' : 'nai';
-  const typeFor = m => /受限|没有|还没有|空的|失败|请先/.test(m) ? 'warn' : 'ok';
+  const typeFor = m => /受限|没有|还没有|空の|失败|请先/.test(m) ? 'warn' : 'ok';
   function layoutToasts() {
     if (!toaster) return;
     const expanded = toaster.classList.contains('lg-expanded') && toasts.length > 1;
@@ -648,11 +664,13 @@
     refract($('.navbar'), { rim: 14, depth: 12, blur: 12, saturate: 1.5 });
     refract($('#probeReadout'), { rim: 10, depth: 8, blur: 5, saturate: 1.5 });
     $$('.cover-actions .lg-glass').forEach(el => refract(el, { rim: 14, depth: 10, blur: 3, saturate: 1.5 }));
-    // clear glass (3 px frost, colour 1.5x as vivid); the bend stays close to the rim
-    $$('.case-list .case-tab').forEach(el => refract(el, { rim: 16, depth: 12, blur: 3, saturate: 1.5 }));
-    refract($('.foot'), { rim: 16, depth: 10, blur: 3, saturate: 1.5 });
-    refract($('.cover'), { rim: 20, depth: 16, blur: 3, saturate: 1.5 });
-    $$('.desk .studio-card, .notes > .studio-card').forEach(el => refract(el, { rim: 18, depth: 14, blur: 3, saturate: 1.5 }));
+    // the panels are drawn by the WebGL glass engine (silk-bg.js); without it they refract here
+    if (!root.classList.contains('gl-glass')) {
+      $$('.case-list .case-tab').forEach(el => refract(el, { rim: 16, depth: 12, blur: 3, saturate: 1.5 }));
+      refract($('.foot'), { rim: 16, depth: 10, blur: 3, saturate: 1.5 });
+      refract($('.cover'), { rim: 20, depth: 16, blur: 3, saturate: 1.5 });
+      $$('.desk .studio-card, .notes > .studio-card').forEach(el => refract(el, { rim: 18, depth: 14, blur: 3, saturate: 1.5 }));
+    }
     root.classList.add('lg-ready');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

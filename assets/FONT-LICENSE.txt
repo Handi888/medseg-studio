@@ -1,4 +1,6 @@
-Copyright 2025 The Huninn Project Authors (https://github.com/justfont/Huninn)
+ChillRoundF (寒蝉全圆体) Version 3.000, subset for this site as assets/round-font.woff2.
+Based on Kosugi Maru, jf open huninn and Maoken Tangyuan; Latin from Varela Round.
+Copyright (C) 2010 MOTOYA CO.,LTD.; justfont; Maoken; ChillType.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
