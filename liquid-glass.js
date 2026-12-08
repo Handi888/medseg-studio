@@ -645,12 +645,14 @@
     $$('.lg-tabs').forEach(initTabs);
     $$('input[type=range]').forEach(initRange);
     $$('input.lg-switch').forEach(initSwitch);
-    refract($('.navbar'), { rim: 14, depth: 10, blur: 20, saturate: 1.8 });
+    refract($('.navbar'), { rim: 14, depth: 12, blur: 12, saturate: 1.5 });
     refract($('#probeReadout'), { rim: 10, depth: 8, blur: 5, saturate: 1.5 });
-    $$('.cover-actions .lg-glass').forEach(el => refract(el, { rim: 12, depth: 9, blur: 3, saturate: 1.6 }));
-    // the sample tiles and the footer are small enough to carry true edge lensing
-    $$('.case-list .case-tab').forEach(el => refract(el, { rim: 18, depth: 12, blur: 26, saturate: 1.9 }));
-    refract($('.foot'), { rim: 16, depth: 10, blur: 26, saturate: 1.9 });
+    $$('.cover-actions .lg-glass').forEach(el => refract(el, { rim: 14, depth: 10, blur: 3, saturate: 1.5 }));
+    // clear glass (3 px frost, colour 1.5x as vivid); the bend stays close to the rim
+    $$('.case-list .case-tab').forEach(el => refract(el, { rim: 16, depth: 12, blur: 3, saturate: 1.5 }));
+    refract($('.foot'), { rim: 16, depth: 10, blur: 3, saturate: 1.5 });
+    refract($('.cover'), { rim: 20, depth: 16, blur: 3, saturate: 1.5 });
+    $$('.desk .studio-card, .notes > .studio-card').forEach(el => refract(el, { rim: 18, depth: 14, blur: 3, saturate: 1.5 }));
     root.classList.add('lg-ready');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
