@@ -105,19 +105,13 @@
       const medCtx = medCanvas.getContext('2d');
 
       let histChart = null;
-      let toastTimer = null;
 
-      function showToast(msg) {
-        const banner = document.getElementById('toastBanner');
-        const txt = document.getElementById('toastText');
-        txt.textContent = msg;
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          banner.classList.add('hidden');
-          banner.classList.remove('flex');
-        }, 2800);
+      function showToast(msg, opts) {
+        if (window.LG) window.LG.toast(msg, opts);
+      }
+      // Big view changes play the glass sweep; without it they just happen.
+      function sweepThen(fromEl, work) {
+        if (window.LG) window.LG.sweep(fromEl, work); else work();
       }
 
       function decodeRle(rle) {
@@ -1133,10 +1127,8 @@
 
         document.querySelectorAll('.algo-mode-btn').forEach(btn => {
           const isAct = btn.dataset.mode === state.mode;
-          btn.setAttribute('aria-pressed',String(isAct));
-          btn.className = isAct
-            ? 'algo-mode-btn flex flex-col items-start rounded-xl border border-sky-400/80 bg-gradient-to-br from-sky-500/25 to-cyan-600/10 p-2.5 text-left text-sky-100 shadow-[0_0_20px_-6px_rgba(56,189,248,0.45)] transition'
-            : 'algo-mode-btn btn-luxe-titanium flex flex-col items-start rounded-xl p-2.5 text-left text-slate-300';
+          btn.setAttribute('aria-checked', String(isAct));
+          btn.tabIndex = isAct ? 0 : -1;
         });
 
         document.getElementById('paramsRegion').classList.toggle('hidden', state.mode !== 'region');
@@ -1148,10 +1140,7 @@
       function syncCaseTabUI() {
         document.querySelectorAll('.case-tab').forEach(btn => {
           const isAct = btn.dataset.case === state.activeCaseId;
-          btn.setAttribute('aria-pressed',String(isAct));
-          btn.className = isAct
-            ? 'case-tab btn-luxe-primary rounded-lg px-3 py-1.5 text-xs font-semibold'
-            : 'case-tab rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition';
+          btn.setAttribute('aria-pressed', String(isAct));
         });
       }
 
@@ -1283,8 +1272,9 @@
         const idx = iy * SIZE + ix;
         const g = state.gray[idx];
         const inMask = state.mask[idx] === 1;
-        document.getElementById('probeReadout').textContent =
-          `坐标: (${ix}, ${iy}) [${(ix * state.spacingMm).toFixed(1)}, ${(iy * state.spacingMm).toFixed(1)} mm] | 灰度: ${g} | 状态: ${inMask ? '病灶掩膜内' : '背景组织'}`;
+        const probe = document.getElementById('probeReadout');
+        probe.dataset.state = inMask ? 'lesion' : 'tissue';
+        probe.innerHTML = `<b>(${ix}, ${iy})</b><span>${(ix * state.spacingMm).toFixed(1)}, ${(iy * state.spacingMm).toFixed(1)} mm</span><span>灰度 ${g}</span><em>${inMask ? '掩膜内' : '背景'}</em>`;
 
         if (state.draggingSplit) {
           state.splitRatio = Math.max(0.05, Math.min(0.95, pt.x / SIZE));
@@ -1315,6 +1305,9 @@
 
       medCanvas.addEventListener('pointerleave', () => {
         state.cursor = null;
+        const probe = document.getElementById('probeReadout');
+        probe.dataset.state = 'idle';
+        probe.textContent = '将指针移到影像上读取像素';
         if (state.mode === 'brush' && !state.isPainting) {
           renderViewport();
         }
@@ -1328,27 +1321,35 @@
       });
 
       // Interactive Hero & Article Chapter Demo Triggers
-      document.getElementById('heroJumpAutoBtn').addEventListener('click', () => {
-        loadPresetCase('ct', 'auto');
-        document.getElementById('workstationSection').scrollIntoView({ behavior: document.documentElement.dataset.motion==='off'?'auto':'smooth' });
+      document.getElementById('heroJumpAutoBtn').addEventListener('click', evt => {
+        sweepThen(evt.currentTarget, () => {
+          loadPresetCase('ct', 'auto');
+          document.getElementById('workstationSection').scrollIntoView({ behavior: 'auto' });
+        });
         showToast('已载入胸部 CT 肺窗并启动 CAD 全图病灶筛查');
       });
 
-      document.getElementById('articleTryCtBtn').addEventListener('click', () => {
-        loadPresetCase('ct', 'auto');
-        document.getElementById('workstationSection').scrollIntoView({ behavior: document.documentElement.dataset.motion==='off'?'auto':'smooth' });
+      document.getElementById('articleTryCtBtn').addEventListener('click', evt => {
+        sweepThen(evt.currentTarget, () => {
+          loadPresetCase('ct', 'auto');
+          document.getElementById('workstationSection').scrollIntoView({ behavior: 'auto' });
+        });
         showToast('已切换至胸部 CT 肺结节 · CAD 自动筛查模式');
       });
 
-      document.getElementById('articleTryDermBtn').addEventListener('click', () => {
-        loadPresetCase('derm', 'otsu');
-        document.getElementById('workstationSection').scrollIntoView({ behavior: document.documentElement.dataset.motion==='off'?'auto':'smooth' });
+      document.getElementById('articleTryDermBtn').addEventListener('click', evt => {
+        sweepThen(evt.currentTarget, () => {
+          loadPresetCase('derm', 'otsu');
+          document.getElementById('workstationSection').scrollIntoView({ behavior: 'auto' });
+        });
         showToast('已切换至皮肤镜病灶 · Otsu 类间方差阈值模式');
       });
 
-      document.getElementById('articleTryMriBtn').addEventListener('click', () => {
-        loadPresetCase('mri', 'region');
-        document.getElementById('workstationSection').scrollIntoView({ behavior: document.documentElement.dataset.motion==='off'?'auto':'smooth' });
+      document.getElementById('articleTryMriBtn').addEventListener('click', evt => {
+        sweepThen(evt.currentTarget, () => {
+          loadPresetCase('mri', 'region');
+          document.getElementById('workstationSection').scrollIntoView({ behavior: 'auto' });
+        });
         showToast('已切换至脑部增强 MRI · 种子区域生长模式');
       });
 
@@ -1356,7 +1357,7 @@
         const file = evt.target.files && evt.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = e => {
+        reader.onload = e => sweepThen(document.querySelector('label[for="uploadImageInput"]'), () => {
           state.activeCaseId = 'custom';
           state.isColorUpload = true;
           state.gtMask = null;
@@ -1383,7 +1384,7 @@
             }
             showToast('已成功导入影像并完成初始化分析');
           });
-        };
+        });
         reader.readAsDataURL(file);
       });
 
@@ -1481,13 +1482,8 @@
       function syncBrushButtons() {
         const addBtn = document.getElementById('brushAddBtn');
         const eraseBtn = document.getElementById('brushEraseBtn');
-        if (state.brushAction === 'add') {
-          addBtn.className = 'rounded-xl border border-sky-400 bg-sky-500/20 py-1.5 text-xs font-semibold text-sky-200 shadow-sm';
-          eraseBtn.className = 'btn-luxe-titanium rounded-xl py-1.5 text-xs font-medium';
-        } else {
-          eraseBtn.className = 'rounded-xl border border-rose-400 bg-rose-500/20 py-1.5 text-xs font-semibold text-rose-200 shadow-sm';
-          addBtn.className = 'btn-luxe-titanium rounded-xl py-1.5 text-xs font-medium';
-        }
+        addBtn.setAttribute('aria-checked', String(state.brushAction === 'add'));
+        eraseBtn.setAttribute('aria-checked', String(state.brushAction !== 'add'));
       }
 
       document.getElementById('brushAddBtn').addEventListener('click', () => {
@@ -1700,21 +1696,15 @@
       const reportModal = document.getElementById('reportModal');
       function openReportModal() {
         document.getElementById('reportContentPre').textContent = buildReportText();
-        reportModal.classList.remove('hidden');
-        reportModal.classList.add('flex');
-        document.getElementById('closeReportModalBtn').focus();
+        if (window.LG) window.LG.openDialog(reportModal, document.getElementById('closeReportModalBtn'));
+        else { reportModal.classList.remove('hidden'); reportModal.classList.add('flex'); }
       }
       function closeReportModal() {
-        reportModal.classList.add('hidden');
-        reportModal.classList.remove('flex');
-        document.getElementById('openReportBtn').focus();
+        if (window.LG) window.LG.closeDialog(reportModal, document.getElementById('openReportBtn'));
+        else { reportModal.classList.add('hidden'); reportModal.classList.remove('flex'); }
       }
 
-      document.addEventListener('keydown', e => {
-        if (reportModal.classList.contains('hidden')) return;
-        if(e.key === 'Escape') closeReportModal();
-        if(e.key === 'Tab') { const first = document.getElementById('closeReportModalBtn'), last = document.getElementById('dismissReportBtn'); if(e.shiftKey && document.activeElement===first){ e.preventDefault();last.focus(); } else if(!e.shiftKey && document.activeElement===last){ e.preventDefault();first.focus(); } }
-      });
+      reportModal.addEventListener('lg-dismiss', closeReportModal);
       document.getElementById('openReportBtn').addEventListener('click', openReportModal);
       document.getElementById('closeReportModalBtn').addEventListener('click', closeReportModal);
       document.getElementById('dismissReportBtn').addEventListener('click', closeReportModal);
@@ -1809,8 +1799,14 @@
       }
 
       document.getElementById('logMeasureBtn').addEventListener('click', logCurrent);
-      document.getElementById('clearLogBtn').addEventListener('click', () => {
-        if (!measureLog.length) return;
+      document.getElementById('clearLogBtn').addEventListener('click', async evt => {
+        if (!measureLog.length) { showToast('手帐本来就是空的'); return; }
+        const ok = window.LG ? await window.LG.confirm({
+          title: '清空测量手帐？',
+          message: `这 ${measureLog.length} 条记录会被删除，且无法撤销。需要的话先导出 CSV。`,
+          confirmText: '清空手帐', destructive: true, returnFocus: evt.currentTarget
+        }) : window.confirm('清空测量手帐？');
+        if (!ok) return;
         measureLog = [];
         saveLog();
         renderLog();
@@ -1834,7 +1830,7 @@
 
       // ---- Keyboard shortcuts ----
       document.addEventListener('keydown', e => {
-        if (!reportModal.classList.contains('hidden')) return;
+        if (!reportModal.classList.contains('hidden') || document.querySelector('.lg-dialog-open')) return;
         if (e.target.closest && e.target.closest('input,select,textarea,[contenteditable]')) return;
         if (e.altKey || e.metaKey) return;
         const k = e.key.toLowerCase();

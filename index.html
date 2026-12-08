@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html class="" lang="zh-CN">
-<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>三小只的影像手帐 · MedSeg Studio</title><link href="journal.css" rel="stylesheet"/><link href="kawaii.css" rel="stylesheet"/><meta content="#ffe3ee" name="theme-color"/><script src="chart.umd.js"></script><link href="assets/sticker-whale.webp" rel="icon" type="image/webp"/></head>
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>三小只的影像手帐 · MedSeg Studio</title><link href="journal.css" rel="stylesheet"/><link href="kawaii.css" rel="stylesheet"/><link href="liquid-glass.css" rel="stylesheet"/><meta content="#ffe3ee" name="theme-color"/><script src="chart.umd.js"></script><link href="assets/sticker-whale.webp" rel="icon" type="image/webp"/></head>
 <body class="" id="top">
-<!-- Toast Notification -->
-<div class="fixed bottom-5 right-5 z-50 hidden max-w-sm items-center gap-2.5 rounded-2xl border border-sky-400/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur-xl transition-all" id="toastBanner" role="status">
-<i aria-hidden="true" class="pal-sticker" data-kind="chi"></i>
-<span id="toastText">操作已完成</span>
-</div>
+<!-- Glass toaster: toasts stack here, newest in front -->
+<section aria-label="通知" class="lg-toaster" id="lgToaster"></section><div aria-live="polite" class="lg-sr" id="lgLive"></div>
 <!-- Structured Report Modal -->
 <div aria-label="定量报告" aria-modal="true" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md" id="reportModal" role="dialog">
-<div class="studio-card w-full max-w-xl rounded-2xl p-5">
+<div class="studio-card lg-pane w-full max-w-xl rounded-2xl p-5">
 <div class="flex items-center justify-between border-b border-slate-800/90 pb-3.5">
 <div class="flex items-center gap-2.5">
 <i aria-hidden="true" class="pal-sticker" data-kind="fish"></i>
@@ -18,33 +15,28 @@
 <p class="text-[11px] text-slate-400">形态学 · 重叠度 · 边界距离</p>
 </div>
 </div>
-<button aria-label="关闭报告窗口" class="btn-luxe-titanium rounded-lg p-1.5 text-slate-300" id="closeReportModalBtn" type="button">
-<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
-</button>
+<button aria-label="关闭报告窗口" class="lg-glass lg-btn lg-icon-btn" id="closeReportModalBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
 </div>
 <div class="pal-bubble"><i aria-hidden="true" class="pal-sticker" data-kind="whale"></i><div><b>大肥鱼的报告夹</b><p>当前轮廓的测量都整理好啦，可以复制，也可以存成 TXT 哦～</p></div></div><pre class="studio-subcard mt-3.5 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-xl p-4 font-mono text-xs leading-relaxed text-slate-200" id="reportContentPre"></pre>
 <p class="mt-2.5 text-[11px] text-amber-300/85">审阅说明：本定量结果服务于医学图像算法教学、分割原型验证与科研演示，不构成临床诊断医嘱。</p>
-<div class="mt-4 flex flex-wrap justify-end gap-2.5">
-<button class="btn-luxe-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold" id="copyReportBtn" type="button">
-<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><rect height="13" rx="2" width="13" x="9" y="9"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          复制报告文本
-        </button>
-<button class="btn-luxe-soft rounded-xl px-4 py-2 text-xs font-semibold" id="downloadReportBtn" type="button">↓ 下载 TXT</button>
-<button class="btn-luxe-titanium rounded-xl px-4 py-2 text-xs font-medium" id="dismissReportBtn" type="button">关闭</button>
+<div class="lg-dialog-actions">
+<button class="lg-capsule" id="dismissReportBtn" type="button">关闭</button>
+<button class="lg-capsule" id="downloadReportBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5M12 15V3"></path></svg>下载 TXT</button>
+<button class="lg-capsule lg-main" id="copyReportBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><rect height="13" rx="2" width="13" x="9" y="9"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>复制报告</button>
 </div>
 </div>
 </div>
 <!-- Top Floating Glass Navigation Header -->
 <header class="navbar"><div class="nav-inner"><a class="wordmark" href="#top"><i aria-hidden="true">✿</i>MedSeg Studio</a>
 <nav aria-label="主导航"><a href="#samples">样本夹</a><a href="#workstationSection">分割工作台</a><a href="#editorialArticleSection">方法笔记</a></nav>
-<div class="nav-end"><button aria-pressed="true" id="motion" type="button">✧ <span>动效开</span></button><button class="report-button" id="openReportBtn" type="button">▤　查看报告</button></div></div></header>
+<div class="nav-end"><button aria-pressed="true" class="lg-glass lg-btn lg-motion" id="motion" type="button"><i aria-hidden="true" class="lg-mini-switch"></i><span>动效开</span></button><button class="lg-glass lg-btn lg-action report-button" id="openReportBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24"><rect height="18" rx="3" width="16" x="4" y="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>查看报告</button></div></div></header>
 <!-- Bespoke Generated Editorial Hero Banner -->
 <!-- Main 3-Column Workstation Grid -->
 <section aria-labelledby="coverTitle" class="cover shell"><span aria-hidden="true" class="deco deco-1">✦</span><span aria-hidden="true" class="deco deco-2">♡</span><span aria-hidden="true" class="deco deco-3">✿</span><span aria-hidden="true" class="deco deco-4">⋆</span><div class="cover-copy"><div class="cover-line"><span class="binding"></span> 医学影像分割工作台</div><h1 id="coverTitle">三小只的<span>影像手帐</span><i aria-hidden="true">♡</i></h1>
 <p>选一张影像，和三小只一起描出病灶轮廓，<br class="desktop-break"/>把面积、长径和重叠度记进手帐。</p>
 <ul aria-label="工作台能力" class="hero-chips"><li class="chip-pink"><b>4</b> 种分割算法</li><li class="chip-sky"><b>Dice · IoU · HD95</b> 评估</li><li class="chip-mint"><b>RECIST 1.1</b> 长径</li><li class="chip-lemon"><b>CSV</b> 测量导出</li></ul>
-<div class="cover-actions"><label class="action rose" for="uploadImageInput"><span aria-hidden="true">＋</span> 导入影像<input accept="image/*" class="pick-file" id="uploadImageInput" type="file"/></label>
-<button class="action ghost" id="heroJumpAutoBtn" type="button">试试 CT 筛查 <span aria-hidden="true">↗</span></button></div></div>
+<div class="cover-actions"><label class="action rose lg-glass" for="uploadImageInput"><span aria-hidden="true">＋</span> 导入影像<input accept="image/*" class="pick-file" id="uploadImageInput" type="file"/></label>
+<button class="action ghost lg-glass" id="heroJumpAutoBtn" type="button">试试 CT 筛查 <span aria-hidden="true">↗</span></button></div></div>
 <figure class="postcard"><span aria-hidden="true" class="tape"></span><div class="scene">
 <img alt="春日野餐。Chiikawa 举着小花，黄色奶娃扶着肚子，蓝发鲸鱼娘捧着手帐。" src="assets/postcard.webp"/>
 <button aria-label="和 Chiikawa 打招呼" data-pal="chi" title="戳戳 Chiikawa"></button><button aria-label="和奶娃打招呼" data-pal="nai" title="戳戳奶娃"></button><button aria-label="和蓝色大肥鱼打招呼" data-pal="fish" title="戳戳蓝色大肥鱼"></button><span aria-hidden="true" id="spark"></span></div>
@@ -60,48 +52,19 @@
 </div>
 <span class="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-medium text-sky-300" id="activeModeBadge">种子区域生长</span>
 </div><div class="pal-bubble"><i aria-hidden="true" class="pal-sticker" data-kind="nai"></i><div><b>奶娃的小铅笔</b><p id="toolTip">容差越大，更多相近灰度的邻居会被纳入轮廓。</p></div></div>
-<div class="grid grid-cols-2 gap-2">
-<button class="algo-mode-btn flex flex-col items-start rounded-xl border p-2.5 text-left transition" data-mode="region" id="modeRegionBtn" type="button">
-<div class="flex w-full items-center justify-between">
-<span class="text-xs font-semibold"><kbd class="key">1</kbd>种子区域生长</span>
-<svg class="h-3.5 w-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg>
-</div>
-<span class="mt-1 text-[10px] opacity-75">点击病灶自动生长</span>
-</button>
-<button class="algo-mode-btn flex flex-col items-start rounded-xl border p-2.5 text-left transition" data-mode="auto" id="modeAutoBtn" type="button">
-<div class="flex w-full items-center justify-between">
-<span class="text-xs font-semibold"><kbd class="key">2</kbd>CAD 自动识别</span>
-<svg class="h-3.5 w-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="3" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="3.5"></circle></svg>
-</div>
-<span class="mt-1 text-[10px] opacity-75">连通域筛查与定位</span>
-</button>
-<button class="algo-mode-btn flex flex-col items-start rounded-xl border p-2.5 text-left transition" data-mode="otsu" id="modeOtsuBtn" type="button">
-<div class="flex w-full items-center justify-between">
-<span class="text-xs font-semibold"><kbd class="key">3</kbd>Otsu 阈值分割</span>
-<svg class="h-3.5 w-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 20h16M6 16v-5m4 5V8m4 8v-3m4 3V6"></path></svg>
-</div>
-<span class="mt-1 text-[10px] opacity-75">类间方差最优阈值</span>
-</button>
-<button class="algo-mode-btn flex flex-col items-start rounded-xl border p-2.5 text-left transition" data-mode="brush" id="modeBrushBtn" type="button">
-<div class="flex w-full items-center justify-between">
-<span class="text-xs font-semibold"><kbd class="key">4</kbd>画笔精修轮廓</span>
-<svg class="h-3.5 w-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
-</div>
-<span class="mt-1 text-[10px] opacity-75">手动增补与擦除</span>
-</button>
-</div>
+<div aria-label="分割方式" class="lg-tabs lg-tabs-mode" role="radiogroup"><button aria-checked="true" class="algo-mode-btn lg-tab" data-mode="region" id="modeRegionBtn" role="radio" title="快捷键 1" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg><span>区域生长</span></button><button aria-checked="false" class="algo-mode-btn lg-tab" data-mode="auto" id="modeAutoBtn" role="radio" title="快捷键 2" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="3" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="3.5"></circle></svg><span>CAD</span></button><button aria-checked="false" class="algo-mode-btn lg-tab" data-mode="otsu" id="modeOtsuBtn" role="radio" title="快捷键 3" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M4 20h16M6 16v-5m4 5V8m4 8v-3m4 3V6"></path></svg><span>Otsu</span></button><button aria-checked="false" class="algo-mode-btn lg-tab" data-mode="brush" id="modeBrushBtn" role="radio" title="快捷键 4" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg><span>画笔</span></button></div>
 <!-- Target Lesion Polarity & Spacing -->
-<div class="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-slate-800/80 pt-3.5">
-<div>
-<label class="block text-[11px] font-medium text-slate-400" for="polaritySelect">目标病灶信号极性</label>
-<select class="studio-subcard mt-1 w-full rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-400 focus:outline-none" id="polaritySelect">
+<div class="lg-rows mt-3.5 border-t border-slate-800/80 pt-3.5">
+<div class="lg-row"><span class="lg-row-label" id="polarityLabel">病灶信号</span>
+<div aria-labelledby="polarityLabel" class="lg-tabs lg-tabs-sm" data-select="polaritySelect" role="radiogroup"><button aria-checked="true" class="lg-tab" data-value="bright" role="radio" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span>高信号</span></button><button aria-checked="false" class="lg-tab" data-value="dark" role="radio" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg><span>低信号</span></button></div>
+<select aria-hidden="true" class="lg-hidden-select" id="polaritySelect" tabindex="-1">
 <option value="bright">高密度 / 高信号 (亮)</option>
 <option value="dark">低密度 / 色素沉着 (暗)</option>
 </select>
 </div>
-<div>
-<label class="block text-[11px] font-medium text-slate-400" for="spacingInput">空间标定 (mm/px)</label>
-<input class="studio-subcard mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs text-slate-200 focus:border-sky-400 focus:outline-none" id="spacingInput" max="5.0" min="0.01" step="0.01" type="number" value="0.45"/>
+<div class="lg-row">
+<label class="lg-row-label" for="spacingInput">空间标定 mm/px</label>
+<input class="lg-field font-mono" id="spacingInput" max="5.0" min="0.01" step="0.01" type="number" value="0.45"/>
 </div>
 </div>
 <!-- Panel A: Region Growing -->
@@ -113,7 +76,7 @@
 <input class="w-full" id="regionTolSlider" max="95" min="5" type="range" value="38"/>
 <div class="flex items-center justify-between pt-0.5 text-[11px] text-slate-400">
 <span>当前种子点：<strong class="font-mono text-slate-200" id="seedCoordLabel">(356, 346)</strong></span>
-<button class="btn-luxe-soft rounded-lg px-2.5 py-1 text-[11px] font-medium" id="reRunRegionBtn" type="button">重新生长</button>
+<button class="lg-glass lg-btn lg-sm lg-tint-lemon" id="reRunRegionBtn" type="button">重新生长</button>
 </div>
 <p class="text-[11px] leading-relaxed text-slate-400">轻点影像里的目标，沿相近灰度生成轮廓。调整容差可以改变生长范围。</p>
 </div>
@@ -129,7 +92,7 @@
 <span class="font-mono font-semibold text-sky-300" id="minAreaLabel">80</span>
 </div>
 <input class="w-full" id="minAreaSlider" max="600" min="30" step="10" type="range" value="80"/>
-<button class="btn-luxe-soft w-full rounded-xl py-2 text-xs font-semibold" id="runAutoDetectBtn" type="button">开始全图筛查</button>
+<button class="lg-glass lg-btn lg-md lg-wide lg-tint-lemon" id="runAutoDetectBtn" type="button">开始全图筛查</button>
 </div>
 <!-- Panel C: Otsu Thresholding -->
 <div class="studio-subcard mt-3.5 hidden space-y-2.5 rounded-xl p-3" id="paramsOtsu">
@@ -138,38 +101,21 @@
 <span class="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-xs font-semibold text-sky-300" id="otsuThrLabel">172</span>
 </div>
 <input class="w-full" id="otsuThrSlider" max="245" min="10" type="range" value="172"/>
-<div class="flex items-center justify-between gap-2 pt-0.5">
-<label class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
-<input checked="" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-sky-500" id="keepLargestCheck" type="checkbox"/>
-<span>仅保留最大连通域</span>
-</label>
-</div>
-<button class="btn-luxe-soft w-full rounded-xl py-2 text-xs font-semibold" id="calcOtsuBtn" type="button">自动计算最优 Otsu 阈值</button>
+<label class="lg-row lg-switch-row"><span class="lg-row-label">仅保留最大连通域</span><input class="lg-switch" id="keepLargestCheck" role="switch" type="checkbox" checked=""/></label>
+<button class="lg-glass lg-btn lg-md lg-wide lg-tint-lemon" id="calcOtsuBtn" type="button">自动计算最优阈值</button>
 </div>
 <!-- Panel D: Manual Brush & Eraser -->
 <div class="studio-subcard mt-3.5 hidden space-y-2.5 rounded-xl p-3" id="paramsBrush">
-<div class="grid grid-cols-2 gap-2">
-<button class="rounded-xl border border-sky-400 bg-sky-500/20 py-1.5 text-xs font-semibold text-sky-200 shadow-sm" id="brushAddBtn" type="button">+ 画笔增补</button>
-<button class="btn-luxe-titanium rounded-xl py-1.5 text-xs font-medium" id="brushEraseBtn" type="button">- 橡皮擦除</button>
-</div>
+<div aria-label="画笔动作" class="lg-tabs lg-tabs-sm lg-tabs-full" role="radiogroup"><button aria-checked="true" class="lg-tab" id="brushAddBtn" role="radio" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg><span>增补</span></button><button aria-checked="false" class="lg-tab" id="brushEraseBtn" role="radio" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-8 8H7Z"></path><path d="M21 21H7"></path></svg><span>擦除</span></button></div>
 <div class="flex items-center justify-between text-xs">
 <span class="text-slate-300">画笔半径 (px)</span>
 <span class="font-mono font-semibold text-sky-300" id="brushRadiusLabel">10 px</span>
 </div>
 <input class="w-full" id="brushRadiusSlider" max="32" min="2" type="range" value="10"/>
-<div class="grid grid-cols-2 gap-2 pt-1">
-<button class="btn-luxe-titanium rounded-xl py-1.5 text-xs" id="undoMaskBtn" type="button">撤销上一步</button>
-<button class="rounded-xl border border-rose-500/35 bg-rose-500/12 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/22" id="clearMaskBtn" type="button">清空掩膜</button>
-</div>
+<div class="lg-row"><span class="lg-row-label">编辑</span><div class="lg-glass lg-group" role="group" aria-label="掩膜编辑"><button aria-label="撤销" class="lg-item lg-reveal" id="undoMaskBtn" title="撤销" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span class="lg-word"><span>撤销</span></span></button><i class="lg-sep" aria-hidden="true"></i><button aria-label="清空掩膜" class="lg-item lg-reveal lg-danger" id="clearMaskBtn" title="清空掩膜" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"></path></svg><span class="lg-word"><span>清空掩膜</span></span></button></div></div>
 </div>
 <!-- Morphological Post-Processing -->
-<div class="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5">
-<span class="text-[11px] font-medium text-slate-400">形态学精修：</span>
-<div class="flex gap-1.5">
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1 text-[11px] font-medium" id="morphSmoothBtn" type="button">闭运算平滑</button>
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1 text-[11px] font-medium" id="morphFillHolesBtn" type="button">孔洞填充</button>
-</div>
-</div>
+<div class="lg-row mt-3.5 border-t border-slate-800/80 pt-3.5"><span class="lg-row-label">形态学精修</span><div aria-label="形态学精修" class="lg-glass lg-group" role="group"><button aria-label="开闭平滑" class="lg-item lg-reveal" id="morphSmoothBtn" title="开闭平滑" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M3 15c3-6 6 2 9-3s6-3 9 1"></path></svg><span class="lg-word"><span>开闭平滑</span></span></button><i class="lg-sep" aria-hidden="true"></i><button aria-label="孔洞填充" class="lg-item lg-reveal" id="morphFillHolesBtn" title="孔洞填充" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" fill="currentColor" r="3.5"></circle></svg><span class="lg-word"><span>孔洞填充</span></span></button></div></div>
 </div>
 <!-- Window / Level Radiology Controls -->
 <div class="studio-card rounded-2xl p-4">
@@ -178,7 +124,7 @@
 <span class="h-3.5 w-1 rounded-full bg-amber-400"></span>
 <h2 class="text-xs font-semibold tracking-wider text-slate-200">窗宽与窗位</h2>
 </div>
-<button class="btn-luxe-soft rounded-md px-2 py-0.5 text-[11px]" id="resetWindowBtn" type="button">重置默认</button>
+<button aria-label="重置窗宽窗位" class="lg-glass lg-btn lg-sm lg-icon-btn" id="resetWindowBtn" title="重置默认" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
 </div>
 <div class="space-y-3">
 <div>
@@ -195,12 +141,7 @@
 </div>
 <input class="mt-1.5 w-full" id="wlSlider" max="240" min="15" type="range" value="128"/>
 </div>
-<div class="grid grid-cols-2 gap-1.5 pt-1 sm:grid-cols-4 lg:grid-cols-2">
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1.5 text-[11px] font-medium" id="presetDefaultWinBtn" type="button">标准窗</button>
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1.5 text-[11px] font-medium" id="presetHighContrastBtn" type="button">高对比病灶窗</button>
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1.5 text-[11px] font-medium" id="presetSoftWinBtn" type="button">柔和细节窗</button>
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1.5 text-[11px] font-medium" id="invertImageBtn" type="button">负片反相</button>
-</div>
+<div aria-label="窗宽预设" class="lg-glass lg-group lg-group-fill" role="group"><button class="lg-item" id="presetDefaultWinBtn" type="button">标准</button><i class="lg-sep" aria-hidden="true"></i><button class="lg-item" id="presetHighContrastBtn" type="button">高对比</button><i class="lg-sep" aria-hidden="true"></i><button class="lg-item" id="presetSoftWinBtn" type="button">柔和</button><i class="lg-sep" aria-hidden="true"></i><button class="lg-item" id="invertImageBtn" type="button">反相</button></div>
 </div>
 </div>
 <!-- Layer & Visualization Controls -->
@@ -217,24 +158,7 @@
 </div>
 <input class="mt-1.5 w-full" id="maskOpacitySlider" max="90" min="0" type="range" value="45"/>
 </div>
-<div class="grid grid-cols-2 gap-2 pt-1.5 text-xs">
-<label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-300">
-<input checked="" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-sky-500" id="showContourCheck" type="checkbox"/>
-<span>病灶边缘轮廓</span>
-</label>
-<label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-300">
-<input checked="" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-sky-500" id="showCaliperCheck" type="checkbox"/>
-<span>RECIST 最大长径</span>
-</label>
-<label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-300">
-<input checked="" class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-emerald-500" id="showGtCheck" type="checkbox"/>
-<span class="text-emerald-300">金标准参考轮廓</span>
-</label>
-<label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-300">
-<input class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-sky-500" id="splitWipeCheck" type="checkbox"/>
-<span>左右卷帘对比</span>
-</label>
-</div>
+<div class="lg-rows"><label class="lg-row lg-switch-row"><span class="lg-row-label">病灶边缘轮廓</span><input class="lg-switch" id="showContourCheck" role="switch" type="checkbox" checked=""/></label><label class="lg-row lg-switch-row"><span class="lg-row-label">RECIST 最大长径</span><input class="lg-switch" id="showCaliperCheck" role="switch" type="checkbox" checked=""/></label><label class="lg-row lg-switch-row lg-tone-mint"><span class="lg-row-label">专家参考轮廓</span><input class="lg-switch" id="showGtCheck" role="switch" type="checkbox" checked=""/></label><label class="lg-row lg-switch-row"><span class="lg-row-label">左右卷帘对比</span><input class="lg-switch" id="splitWipeCheck" role="switch" type="checkbox"/></label></div>
 <div class="studio-subcard hidden rounded-xl p-2.5" id="splitWipeBox">
 <div class="flex justify-between text-[11px] text-slate-400">
 <span>原始灰阶切面</span>
@@ -258,16 +182,7 @@
 </div>
 <div class="pal-bubble"><i aria-hidden="true" class="pal-sticker" data-kind="chi"></i><p class="mt-1 text-xs leading-relaxed text-slate-400" id="caseClinicalDesc">右侧顶枕叶脑实质内见类圆形明显强化高信号靶病灶，边界锐利清晰。</p></div>
 </div>
-<div class="flex items-center gap-2">
-<button class="btn-luxe-titanium inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-medium" id="exportOverlayBtn" type="button">
-<svg class="h-3.5 w-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
-              下载叠加图
-            </button>
-<button class="btn-luxe-titanium inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-medium" id="exportMaskBtn" type="button">
-<svg class="h-3.5 w-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle></svg>
-              下载二值掩膜
-            </button>
-</div>
+<div aria-label="导出" class="lg-glass lg-group" role="group"><button aria-label="下载叠加图" class="lg-item lg-reveal" id="exportOverlayBtn" title="下载叠加图" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5M12 15V3"></path></svg><span class="lg-word"><span>下载叠加图</span></span></button><i class="lg-sep" aria-hidden="true"></i><button aria-label="下载二值掩膜" class="lg-item lg-reveal" id="exportMaskBtn" title="下载二值掩膜" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><rect height="18" rx="3" width="18" x="3" y="3"></rect><circle cx="12" cy="12" fill="currentColor" r="4.5"></circle></svg><span class="lg-word"><span>下载二值掩膜</span></span></button></div>
 </div>
 <!-- Precision Framed Canvas Container -->
 <div class="canvas-checker relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800/90 p-3">
@@ -278,6 +193,8 @@
 <span class="pointer-events-none absolute -bottom-1 -left-1 h-3.5 w-3.5 border-b-2 border-l-2 border-sky-400/50"></span>
 <span class="pointer-events-none absolute -bottom-1 -right-1 h-3.5 w-3.5 border-b-2 border-r-2 border-sky-400/50"></span>
 <canvas class="h-full w-full cursor-crosshair rounded-xl ring-1 ring-slate-700/70 shadow-2xl touch-none" height="512" id="medCanvas" width="512"></canvas>
+<!-- Frosted glass card over the image: live pixel probe -->
+<div aria-live="off" class="lg-glass lg-probe" data-state="idle" id="probeReadout">将指针移到影像上读取像素</div>
 <!-- Orientation Markers (Radiology Convention) -->
 <span class="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 rounded bg-slate-950/65 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-slate-300">A</span>
 <span class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded bg-slate-950/65 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-slate-300">P</span>
@@ -286,7 +203,7 @@
 </div>
 </div>
 <!-- Legend & Live Pixel Probe Bar -->
-<div class="studio-subcard mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-[11px]">
+<div class="studio-subcard viewport-legend mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-[11px]">
 <div class="flex flex-wrap items-center gap-3.5">
 <span class="inline-flex items-center gap-1.5 text-slate-300">
 <span class="legend-dot legend-mask"></span>当前分割掩膜
@@ -298,9 +215,6 @@
 <span class="legend-line legend-recist"></span>RECIST 最大长径
             </span>
 </div>
-<div class="font-mono text-[11px] text-slate-300" id="probeReadout">
-            坐标: (--, --) | 灰度: -- | 状态: 待命
-          </div>
 </div>
 <p aria-label="键盘快捷键" class="shortcut-row"><span>快捷键</span><kbd class="key">1</kbd>–<kbd class="key">4</kbd>切换算法 <kbd class="key">Z</kbd>撤销 <kbd class="key">[</kbd><kbd class="key">]</kbd>画笔大小 <kbd class="key">E</kbd>增补/擦除 <kbd class="key">M</kbd>记一笔 <kbd class="key">R</kbd>报告</p>
 </div>
@@ -346,7 +260,7 @@
 <div class="studio-card rounded-2xl p-4">
 <div class="mb-2.5 flex items-center justify-between">
 <h2 class="text-xs font-semibold tracking-wider text-slate-200">参考轮廓重叠度 <span class="grade-chip" data-tone="idle" id="qualityGrade">待对比</span></h2>
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1 text-[10px] font-medium" id="setAsRefMaskBtn" title="将当前分割结果保存为自定义参考掩膜，便于对比不同算法" type="button">设为参考掩膜</button>
+<button class="lg-glass lg-btn lg-sm lg-tint-sky" id="setAsRefMaskBtn" title="将当前分割结果保存为参考掩膜，便于对比不同算法" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></svg>设为参考</button>
 </div>
 <div class="space-y-2.5" id="gtMetricsContainer">
 <div class="grid grid-cols-2 gap-2.5">
@@ -395,7 +309,7 @@
 <div class="studio-card rounded-2xl p-4">
 <div class="mb-2.5 flex items-center justify-between">
 <h2 class="text-xs font-semibold tracking-wider text-slate-200">CAD 候选病灶筛查序列</h2>
-<button class="btn-luxe-soft rounded-lg px-2.5 py-1 text-[11px] font-medium" id="quickScanCandidatesBtn" type="button">刷新全图识别</button>
+<button class="lg-glass lg-btn lg-sm lg-tint-sky" id="quickScanCandidatesBtn" type="button">刷新识别</button>
 </div>
 <div class="studio-subcard max-h-40 overflow-y-auto rounded-xl">
 <table class="w-full text-left text-xs">
@@ -417,7 +331,7 @@
 <div class="studio-card log-card rounded-2xl p-4" id="measureLogCard">
 <div class="mb-2.5 flex items-center justify-between">
 <h2 class="text-xs font-semibold tracking-wider text-slate-200">测量手帐 <span class="count-bubble" id="logCount">0</span></h2>
-<button class="btn-luxe-primary rounded-lg px-2.5 py-1 text-[11px] font-semibold" id="logMeasureBtn" type="button">＋ 记一笔</button>
+<button class="lg-glass lg-btn lg-sm lg-tint-pink" id="logMeasureBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>记一笔</button>
 </div>
 <p class="log-hint">不同样本、不同算法的结果收在一起，方便横向比较。</p>
 <div class="log-scroll">
@@ -426,10 +340,7 @@
 <tbody id="logTableBody"></tbody>
 </table>
 </div>
-<div class="log-actions">
-<button class="btn-luxe-soft rounded-lg px-2.5 py-1 text-[11px] font-semibold" id="exportCsvBtn" type="button">↓ 导出 CSV</button>
-<button class="btn-luxe-titanium rounded-lg px-2.5 py-1 text-[11px] font-medium" id="clearLogBtn" type="button">清空</button>
-</div>
+<div class="log-actions"><div aria-label="手帐操作" class="lg-glass lg-group" role="group"><button aria-label="导出 CSV" class="lg-item lg-reveal" id="exportCsvBtn" title="导出 CSV" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"></path><path d="M14 3v6h6M8 13h8M8 17h8"></path></svg><span class="lg-word"><span>导出 CSV</span></span></button><i class="lg-sep" aria-hidden="true"></i><button aria-label="清空手帐" class="lg-item lg-reveal lg-danger" id="clearLogBtn" title="清空手帐" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"></path></svg><span class="lg-word"><span>清空手帐</span></span></button></div></div>
 </div>
 </section>
 </main>
@@ -476,7 +387,7 @@
             </p>
 </div>
 <div class="mt-5 border-t border-slate-800/80 pt-4">
-<button class="btn-luxe-titanium w-full rounded-xl py-2 text-xs font-medium" id="articleTryCtBtn" type="button">
+<button class="lg-glass lg-btn lg-md lg-wide" id="articleTryCtBtn" type="button">
               载入「胸部 CT 肺结节」并开启自动筛查 ↑
             </button>
 </div>
@@ -496,7 +407,7 @@
             </p>
 </div>
 <div class="mt-5 border-t border-slate-800/80 pt-4">
-<button class="btn-luxe-titanium w-full rounded-xl py-2 text-xs font-medium" id="articleTryDermBtn" type="button">
+<button class="lg-glass lg-btn lg-md lg-wide" id="articleTryDermBtn" type="button">
               载入「皮肤镜病灶」体验 Otsu 阈值寻优 ↑
             </button>
 </div>
@@ -516,7 +427,7 @@
             </p>
 </div>
 <div class="mt-5 border-t border-slate-800/80 pt-4">
-<button class="btn-luxe-titanium w-full rounded-xl py-2 text-xs font-medium" id="articleTryMriBtn" type="button">
+<button class="lg-glass lg-btn lg-md lg-wide" id="articleTryMriBtn" type="button">
               载入「脑部增强 MRI」检验高重叠 Dice 分割 ↑
             </button>
 </div>
@@ -524,5 +435,5 @@
 </div>
 </div>
 </article><footer class="foot shell"><a href="#top">✿　MedSeg Studio</a><span>医学影像教学与研究 · 结果不构成临床诊断</span><a href="#top">回到页首 ↑</a></footer>
-<div aria-hidden="true" id="palTrail"></div><script src="segmentation.js"></script><script src="postcard.js"></script><script src="stickers.js"></script></body>
+<div aria-hidden="true" id="palTrail"></div><script src="liquid-glass.js"></script><script src="segmentation.js"></script><script src="postcard.js"></script><script src="stickers.js"></script></body>
 </html>
