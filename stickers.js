@@ -5,7 +5,7 @@
   motion.addEventListener('click', () => { if (reduced()) trail.replaceChildren(); });
   document.addEventListener('click', event => {
     // Keep the actual segmentation surface clear, particularly while painting a mask.
-    if (reduced() || !event.target.closest || event.target.closest('#medCanvas,input,textarea,select,#motion,.canvas-checker,pre')) return;
+    if (reduced() || !event.target.closest || event.target.closest('#medCanvas,input,textarea,select,#motion,.canvas-checker,pre,.lg-tabs,.lg-toaster,.lg-dialog-layer,#reportModal')) return;
     let x = event.clientX, y = event.clientY;
     if (event.detail === 0) {
       const box = event.target.getBoundingClientRect();
@@ -46,12 +46,7 @@
   document.addEventListener('focusin', e => { if (controls[e.target.id]) toolTip.textContent = controls[e.target.id]; });
   document.querySelectorAll('.algo-mode-btn').forEach(b => b.addEventListener('click', () => { toolTip.textContent = modeTips[b.dataset.mode]; }));
   new MutationObserver(() => {
-    const active = document.querySelector('.algo-mode-btn[aria-pressed=true]');
+    const active = document.querySelector('.algo-mode-btn[aria-checked=true]');
     if (active) toolTip.textContent=modeTips[active.dataset.mode];
   }).observe(document.querySelector('#activeModeBadge'), {childList:true});
-  new MutationObserver(() => {
-    const content = document.querySelector('#toastText').textContent;
-    document.querySelector('#toastBanner .pal-sticker').dataset.kind =
-      /报告|导出|参考轮廓/.test(content) ? 'fish' : /样本|导入|载入/.test(content) ? 'chi' : 'nai';
-  }).observe(document.querySelector('#toastText'),{childList:true,characterData:true,subtree:true});
 })();
