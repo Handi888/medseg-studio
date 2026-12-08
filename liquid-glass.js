@@ -66,7 +66,7 @@
     if (lightRaf) return;
     lightRaf = requestAnimationFrame(() => {
       lightRaf = 0;
-      const el = lightEvt.target.closest && lightEvt.target.closest('.lg-glass');
+      const el = lightEvt.target.closest && lightEvt.target.closest('.lg-glass, .studio-card, .case-tab, .cover');
       if (!el) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${lightEvt.clientX - r.left}px`);
@@ -645,9 +645,12 @@
     $$('.lg-tabs').forEach(initTabs);
     $$('input[type=range]').forEach(initRange);
     $$('input.lg-switch').forEach(initSwitch);
-    refract($('.navbar'), { rim: 14, depth: 10, blur: 10, saturate: 1.7 });
+    refract($('.navbar'), { rim: 14, depth: 10, blur: 20, saturate: 1.8 });
     refract($('#probeReadout'), { rim: 10, depth: 8, blur: 5, saturate: 1.5 });
     $$('.cover-actions .lg-glass').forEach(el => refract(el, { rim: 12, depth: 9, blur: 3, saturate: 1.6 }));
+    // the sample tiles and the footer are small enough to carry true edge lensing
+    $$('.case-list .case-tab').forEach(el => refract(el, { rim: 18, depth: 12, blur: 26, saturate: 1.9 }));
+    refract($('.foot'), { rim: 16, depth: 10, blur: 26, saturate: 1.9 });
     root.classList.add('lg-ready');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
