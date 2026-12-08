@@ -33,13 +33,13 @@
     });
   }
   const controls = {
-    spacingInput:'像素间距决定毫米值。请按当前影像的实际标定填写。',
+    spacingInput:'像素间距决定毫米值。请按当前影像の实际标定填写。',
     polaritySelect:'目标比周围亮，选高信号；色素区域较暗，选低亮度。',
-    regionTolSlider:'容差越大，更多相近灰度的邻居会被纳入轮廓。',
+    regionTolSlider:'容差越大，更多相近灰度の邻居会被纳入轮廓。',
     otsuThrSlider:'移动阈值，观察哪些像素进入了掩膜。',
-    autoSensSlider:'调高灵敏度，观察候选区域的数量和边界。',
+    autoSensSlider:'调高灵敏度，观察候选区域の数量和边界。',
     brushRadiusSlider:'大画笔补内部，小画笔收边缘。',
-    minAreaSlider:'把面积下限调大，可以滤掉较小的候选区域。'
+    minAreaSlider:'把面积下限调大，可以滤掉较小の候选区域。'
   };
   const modeTips = {region:controls.regionTolSlider,auto:controls.autoSensSlider,otsu:controls.otsuThrSlider,brush:controls.brushRadiusSlider};
   const toolTip = document.querySelector('#toolTip');

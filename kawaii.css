@@ -179,7 +179,7 @@ html[data-motion=on] .deco-2{animation-delay:-1.2s}html[data-motion=on] .deco-3{
 @media(hover:hover){html[data-motion=on] .btn-luxe-titanium:hover,html[data-motion=on] .btn-luxe-soft:hover,html[data-motion=on] .btn-luxe-primary:hover,html[data-motion=on] .report-button:hover{transform:translateY(-1.5px);filter:brightness(1.03)}}
 
 /* keyboard keys */
-.key{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:#fff;border:1.5px solid #e9cfe0;box-shadow:0 2px 0 #e9cfe0;font:700 10px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--berry);vertical-align:1px}
+.key{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:#fff;border:1.5px solid #e9cfe0;box-shadow:0 2px 0 #e9cfe0;font:700 10px/1 ui-monospace,"SFMono-Regular",Consolas,Journal,monospace;color:var(--berry);vertical-align:1px}
 
 /* ---------- Form controls ---------- */
 input,select{accent-color:var(--pink)}

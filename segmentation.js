@@ -1075,7 +1075,7 @@
         tbody.innerHTML = '';
         if (state.candidates.length === 0) {
           const tr = document.createElement('tr');
-          tr.innerHTML = '<td colspan="5" class="px-3 py-3 text-center text-slate-500">未检出符合条件的连通候选病灶，可调高灵敏度重试</td>';
+          tr.innerHTML = '<td colspan="5" class="px-3 py-3 text-center text-slate-500">未检出符合条件の连通候选病灶，可调高灵敏度重试</td>';
           tbody.appendChild(tr);
           return;
         }
@@ -1503,7 +1503,7 @@
 
       document.getElementById('undoMaskBtn').addEventListener('click', () => {
         if (state.undoStack.length === 0) {
-          showToast('没有可撤销的历史步骤');
+          showToast('没有可撤销の历史步骤');
           return;
         }
         state.mask = state.undoStack.pop();
@@ -1800,10 +1800,10 @@
 
       document.getElementById('logMeasureBtn').addEventListener('click', logCurrent);
       document.getElementById('clearLogBtn').addEventListener('click', async evt => {
-        if (!measureLog.length) { showToast('手帐本来就是空的'); return; }
+        if (!measureLog.length) { showToast('手帐本来就是空の'); return; }
         const ok = window.LG ? await window.LG.confirm({
           title: '清空测量手帐？',
-          message: `这 ${measureLog.length} 条记录会被删除，且无法撤销。需要的话先导出 CSV。`,
+          message: `这 ${measureLog.length} 条记录会被删除，且无法撤销。需要の话先导出 CSV。`,
           confirmText: '清空手帐', destructive: true, returnFocus: evt.currentTarget
         }) : window.confirm('清空测量手帐？');
         if (!ok) return;
@@ -1813,7 +1813,7 @@
         showToast('测量手帐已清空');
       });
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        if (!measureLog.length) { showToast('手帐是空的，先记一笔再导出'); return; }
+        if (!measureLog.length) { showToast('手帐是空の，先记一笔再导出'); return; }
         const head = ['time', 'case', 'method', 'spacing_mm_px', 'area_mm2', 'recist_mm', 'eq_diam_mm', 'perimeter_mm', 'circularity', 'dice', 'iou', 'hd95_mm', 'assd_mm'];
         const f = (v, d) => v == null ? '' : Number(v).toFixed(d);
         const rows = measureLog.map(r => [r.time, r.caseId, r.mode, r.spacing, f(r.areaMm2, 2), f(r.maxDiamMm, 2), f(r.eqDiamMm, 2), f(r.perimMm, 2), f(r.circ, 3), f(r.dice, 4), f(r.iou, 4), f(r.hd95, 2), f(r.assd, 2)].join(','));

@@ -218,6 +218,10 @@ input[type=range]::-moz-range-track{background:rgba(255,255,255,.4)}
 .foot{border-radius:999px;padding:18px 30px;margin-bottom:28px;border-top:0;font-size:14px}
 .foot a,.foot span{font-size:14px}
 
+/* ---------- One typeface: numbers inside a sentence keep the round face ---------- */
+.desk .font-mono,.notes .font-mono,.font-mono,.log-table td,.lg-field,.studio-card strong,.studio-card b{font-family:var(--round);font-variant-numeric:tabular-nums}
+.notes code,#reportContentPre,.key,.lg-probe{font-family:ui-monospace,"SFMono-Regular",Consolas,Journal,monospace}
+
 /* ---------- Type scale: Apple-sized reading text ---------- */
 .text-\[10px\]{font-size:11.5px}
 .text-\[11px\]{font-size:12.5px}
@@ -240,6 +244,23 @@ input[type=range]::-moz-range-track{background:rgba(255,255,255,.4)}
 #palNote{font-size:13.5px}
 .notes figcaption{font-size:12.5px}
 .editorial-prose p{font-size:16px}
+
+/* ---------- WebGL glass engine (silk-bg.js) draws these panels ---------- */
+/* they keep only their content, a crisp top lip and the drop shadow; no filter runs on them */
+html.gl-glass .cover,html.gl-glass .case-list .case-tab,html.gl-glass .file-tab,html.gl-glass .desk .studio-card,
+html.gl-glass .notes>.studio-card,html.gl-glass .sectitle h2,html.gl-glass .foot{
+  background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),var(--g-drop)!important
+}
+html.gl-glass .file-tab{box-shadow:inset 0 1px 0 rgba(255,255,255,.55)!important}
+html.gl-glass .sectitle h2{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),var(--g-drop-sm)!important}
+html.gl-glass .case-list .case-tab[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 2px rgba(255,111,174,.5),0 18px 40px -18px rgba(224,68,127,.55)!important}
+html.gl-glass .cover:before,html.gl-glass .cover:after,html.gl-glass .studio-card:before,html.gl-glass .studio-card:after,
+html.gl-glass .case-list .case-tab:before,html.gl-glass .case-list .case-tab:after,html.gl-glass .foot:after{display:none}
+/* controls that sit on a panel are clear glass too: a lit lip, no frost to recompute */
+html.gl-glass .studio-card .lg-glass:not(.lg-tint-pink):not(.lg-tint-lemon):not(.lg-tint-sky),
+html.gl-glass .cover .lg-glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.gl-glass .studio-card .lg-glass:not([class*=lg-tint]){background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34))}
 
 /* ---------- Fallbacks ---------- */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
